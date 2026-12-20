@@ -1,7 +1,6 @@
 @media(min-width:1800px){
  .hero{--h:min(52svh,37vw)}
  .intro{left:11vw}
- .intro .label,.hero-foot{font-size:1rem}
  .top nav a,.contact,.caption strong{font-size:1.125rem}
  .caption span span{font-size:1rem}
 }
@@ -12,13 +11,10 @@
  .brand b{font-size:.85rem}
  .brand{min-width:auto}
  .top nav a,.contact{font-size:.875rem}
- .contact{padding:0 1rem;min-height:42px}
  .hero{--h:min(51svh,39vw);--axis:71%}
  .intro{left:8vw}
- .intro h1{font-size:min(10vw,15svh)}
+ .intro h1{font-size:min(9vw,13svh,6rem)}
  .buttons{gap:1.5rem}
- .subjects-grid{grid-template-columns:1fr 1fr;gap:3.5rem 4vw}
- .subjects-grid .photo{aspect-ratio:1}
  .story>div{padding-left:5vw}
 }
 @media(max-width:940px){
@@ -30,15 +26,14 @@
  .top nav{display:none}
  .menu-open .top{position:fixed!important;inset:0 0 auto!important;z-index:10;background:var(--paper)}
  .menu-open .top nav{display:flex;position:fixed;inset:var(--bar) 0 0;background:var(--paper);flex-direction:column;gap:clamp(20px,3.8vh,44px);padding:4.8vh 6vw;align-items:flex-start;overflow:auto}
- .top nav a{font:400 clamp(1.85rem,5vw,3.5rem)/1.12 var(--serif);letter-spacing:-.045em}
+ .top nav a{font:400 clamp(1.85rem,5vw,3.5rem)/1.12 var(--serif);letter-spacing:-.035em}
  .intro{left:6vw}
  .intro p{font-size:1rem}
  .hero{--axis:72%;--h:min(49svh,40vw)}
- .contact{padding:0 1.25rem}
  .buttons{gap:1.25rem}
  .button{padding:0 1.35rem}
  .plain,.button{font-size:.94rem}
- .hero-foot{font-size:.82rem}
+ .hero-foot{font-size:.875rem}
  .gallery{grid-template-columns:1fr 1fr}
  .foot-top{grid-template-columns:1fr 1fr;gap:38px}
  .foot-top .networks{flex-direction:row;gap:24px;grid-column:span 2}
@@ -57,7 +52,7 @@
 @media(min-width:761px) and (max-aspect-ratio:1/1){
  .hero{height:83svh;min-height:645px;max-height:100vw}
  .hero-wall{background-size:cover,137% 100%}
- .intro h1{font-size:10vw}
+ .intro h1{font-size:min(9vw,6rem)}
  .hero-foot{height:14%}
  .wallnote{top:calc(var(--y) + var(--h)/2 + 7%)}
 }
@@ -66,54 +61,55 @@
  .top{padding-right:3.9vw}
  .brand span{font-size:3.35rem}
  .brand b{font-size:.78rem;margin-left:6px}
- .contact{min-height:38px;font-size:.875rem;padding:0 1rem;gap:7px}
- .contact .ic{width:16px}
+ .contact{min-height:44px;font-size:.875rem;padding:0 .8rem}
  .top-actions{gap:4px}
- .hero{--axis:50%;--y:60%;--h:min(35svh,72vw);height:100svh;min-height:744px;max-height:1120px}
+ .hero{--axis:50%;--y:58.5%;--h:min(38svh,75vw);height:100svh;min-height:744px;max-height:1120px}
  .hero-wall{background-size:100% 100%,154% 100%;background-position:center}
  .intro{left:0;top:calc(var(--bar) + 1.4%);right:0;transform:none;text-align:center;display:flex;align-items:center;flex-direction:column}
- .intro .label{font-size:.74rem;letter-spacing:.18em;margin-bottom:1.2svh;gap:11px}
- .intro .label:after,.intro .label:before{content:"";width:24px;height:1px;background:var(--red)}
- .intro h1{font-size:min(12.65vw,8.4svh);line-height:1.06;letter-spacing:-.062em;white-space:nowrap}
- .intro h1 br{display:none}
- .intro h1 em{margin-left:.015em}
+ .intro h1{font-size:min(12.2vw,8.4svh);line-height:1.1;letter-spacing:-.035em;white-space:nowrap}
+ .intro h1 span{display:inline;margin:0}
  .intro p{font-size:.95rem;margin:1.5svh auto 2.1svh;line-height:1.4}
  .intro .buttons{gap:1.45rem}
  .intro .button,.intro .plain{min-height:45px;font-size:.9rem;gap:8px}
  .button .ic{height:20px;width:20px}
- .hero-foot{display:flex;justify-content:center;height:15%}
+ .hero-foot{justify-content:center}
  .mount{--depth:18px;--tilt:-8deg}
  .perspective{perspective:840px}
  .perspective:before{filter:blur(8px);box-shadow:-4px 8px 20px #35281e52}
  .wallnote{top:calc(var(--y) + var(--h) / 2 + 4.1%)}
  .caption strong{font-size:.925rem}
  .caption span span{font-size:.8125rem}
- .scroll,.hint{display:none}
- .pager{gap:22px}
  .pager .round{width:43px;height:43px}
- .track{width:92px}
+ .track{width:min(22vw,94px)}
+ .meter{gap:10px}
+ .pager{gap:6px}
+ .pager .autoplay{margin-left:-4px}
  .wrap{padding-block:60px}
  .inner{padding-top:32px}
- .label{font-size:.75rem;gap:12px}
- .label:before{width:28px}
  .section-head,.order{align-items:flex-start;flex-direction:column;gap:16px}
  .section-head .button,.section-head .under{align-self:flex-start}
- .section-head .label,.order .label,.duo .label{margin-bottom:15px}
  h1,.story h1{font-size:clamp(2.58rem,9.8vw,4.1rem)}
  h2,.order h2{font-size:clamp(2.2rem,8.2vw,3.6rem)}
- .subjects-grid,.salon,.duo{grid-template-columns:1fr}
- .subjects-grid{gap:40px}
- .subjects-grid .photo{aspect-ratio:6/5}
- .subjects-grid h3{margin:18px 0 10px}
+ .subjects-grid{grid-template-columns:1fr 1fr;gap:36px 5vw}
+ .subjects-grid .photo{aspect-ratio:1;display:grid;place-items:center}
+ .subjects-grid .photo img{height:100%;object-fit:contain;object-position:center bottom;min-height:0}
+ .subjects-grid h3{margin:14px 0 4px;font-size:clamp(1.3rem,5vw,1.8rem)}
+ .subjects-grid p{font-size:.875rem}
+ .duo,.salon{grid-template-columns:1fr}
  .duo img{min-height:0;max-height:63svh}
  .duo>div,.quote{padding:44px var(--pad)}
  .duo blockquote{margin:20px 0}
  .story{margin:6vw auto 14vw}
  .story h1{margin-bottom:24px}
+ .story #reach-label{font-size:min(11vw,3.7rem)}
  .story>div{padding:34px 0 0}
  .story img{height:52svh;object-position:center 35%}
+ .bio{grid-template-columns:1fr;width:min(88vw,440px)}
+ .bio img{height:auto;min-height:0;max-height:none}
+ .artist h2{font-size:clamp(2.58rem,9.8vw,4.1rem);margin-bottom:24px}
  .story.reach img{height:34svh;object-position:center 20%}
  .order{padding:45px 0;gap:25px}
+ .order .under{align-self:flex-start}
  .button,.outline{min-height:48px}
  .foot-top{display:flex;flex-direction:column;gap:30px;padding-bottom:30px}
  .foot-links{gap:12px 25px}
@@ -136,7 +132,6 @@
  .latest .card:first-child,.rustworks .card:nth-child(3){grid-column:auto}
  .cap{padding-top:16px}
  .current>div{padding:28px 6vw}
- .current .label{font-size:.81rem;letter-spacing:.04em}
  .current h2{font-size:2.2rem}
  .places{padding-top:60px}
  .places>div{grid-template-columns:1fr auto;gap:20px 12px;padding:1.5rem 0}
@@ -157,15 +152,17 @@
  .view-tools .round{width:44px;height:44px}
 }
 @media(max-width:760px) and (max-height:750px){
- .hero{min-height:658px;--h:min(33svh,60vw);--y:61%}
- .intro{top:74px}
+ .hero{min-height:600px;--h:min(35svh,65vw);--y:60%}
+ .intro{top:70px}
  .intro h1{font-size:min(12.6vw,7.7svh)}
  .intro p{margin:9px 0 14px;font-size:.9rem}
  .wallnote{top:81.2%}
  .intro .button,.intro .plain{min-height:42px}
 }
 @media(max-width:360px){
- .contact .ic,.view-tools .button .ic{display:none}
+ .order h2{font-size:10.6vw}
+ .story .mailrow{gap:12px;font-size:1rem}
+ .view-tools .button .ic{display:none}
  .intro .buttons{gap:14px}
  .foot-top .networks{gap:12px}
  .view-tools{gap:8px}

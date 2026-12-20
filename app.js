@@ -36,13 +36,59 @@ const mount=$('.mount'), canvas=$('.canvas-art'), choose=ids=>ids.map(id=>lookup
 const featured=mount?choose(mount.dataset.series.split(' ')):[];
 if(page==='Neuste-Kunstwerke'||page==='Crazy-Rusty')selection=choose($$('.salon [data-view]').map(c=>c.dataset.view));
 if(mount) {
- const face=$('.face');
+ const face=$('.face'), frame=$('.perspective'), caption=$('.caption'), autoplay=$('.autoplay');
  let hand=null,blockClick=false;
+ // Keep only the next original warm. Each interaction grants a full viewing interval.
+ const nextImage=new Image();
+ nextImage.fetchPriority='low';
+ let playing=!!autoplay&&!reduced.matches, inView=false, inspecting=false, timer, outgoing;
+ function canAdvance(){
+  return playing&&inView&&!document.hidden&&!hand&&!inspecting&&!room.open&&!viewer.open&&!document.body.classList.contains('menu-open');
+ }
+ function schedule(){
+  clearTimeout(timer);
+  if(!canAdvance())return;
+  const src=featured[(current+1)%featured.length].src;
+  if(nextImage.getAttribute('src')!==src)nextImage.src=src;
+  timer=setTimeout(()=>{
+   if(!canAdvance())return;
+   if(!nextImage.complete){schedule();return}
+   if(!nextImage.naturalWidth){setPlaying(false);return}
+   window.changeWork(1,true);
+  },7000);
+ }
+ function setPlaying(value){
+  playing=value;
+  const label=playing?'Automatischen Bildwechsel pausieren':'Automatischen Bildwechsel starten';
+  const path=playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M6 3.5 20 12 6 20.5z';
+  autoplay.setAttribute('aria-label',label);
+  autoplay.title=label;
+  autoplay.innerHTML=`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="${path}"/></svg>`;
+  caption.querySelector('span').setAttribute('aria-live',playing?'off':'polite');
+  schedule();
+ }
+ if(autoplay){
+  setPlaying(playing);
+  autoplay.addEventListener('click',()=>setPlaying(!playing));
+  mount.closest('.hero').addEventListener('focusin',e=>{
+   if(playing&&e.target!==autoplay&&e.target.matches(':focus-visible'))setPlaying(false);
+  });
+  reduced.addEventListener('change',()=>{if(reduced.matches)setPlaying(false)});
+  document.addEventListener('visibilitychange',schedule);
+  const overlay=new MutationObserver(schedule);
+  overlay.observe(document.body,{attributeFilter:['class']});
+  for(const dialog of [viewer,room])overlay.observe(dialog,{attributeFilter:['open']});
+  new IntersectionObserver(([entry])=>{
+   inView=entry.intersectionRatio>=.25;
+   schedule();
+  },{threshold:.25}).observe(mount);
+ }
  function tilt(x,y){canvas.style.setProperty('--turn',x+'deg');canvas.style.setProperty('--pitch',y+'deg')}
  function rest(){canvas.style.removeProperty('--turn');canvas.style.removeProperty('--pitch');canvas.classList.remove('held')}
  canvas.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
   hand={x:e.clientX,y:e.clientY,id:e.pointerId};
+  clearTimeout(timer);
   blockClick=false;
   canvas.setPointerCapture(e.pointerId);
  });
@@ -52,12 +98,16 @@ if(mount) {
    if(Math.hypot(dx,dy)>5)blockClick=true;
    if(blockClick){canvas.classList.add('held');tilt(limit(-8+dx*.32,-62,62),limit(-dy*.24,-37,37))}
   }else if(!hand&&e.pointerType==='mouse'&&!reduced.matches){
+   if(!inspecting){inspecting=true;clearTimeout(timer)}
    const r=mount.getBoundingClientRect();
    tilt(-8+((e.clientX-r.left)/r.width-.5)*10,(.5-(e.clientY-r.top)/r.height)*8);
   }
  });
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{hand=null;rest()}));
- canvas.addEventListener('pointerleave',()=>{if(!hand)rest()});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{hand=null;rest();schedule()}));
+ canvas.addEventListener('pointerleave',()=>{
+  if(!hand)rest();
+  if(inspecting){inspecting=false;schedule()}
+ });
  canvas.addEventListener('click',e=>{if(blockClick&&e.detail){e.stopPropagation();blockClick=false}});
  window.addEventListener('resize',sizePainting);
  function sizePainting(){
@@ -67,22 +117,38 @@ if(mount) {
   mount.style.setProperty('--height',`min(var(--h), ${maxWidth/ratio}px)`);
  }
  sizePainting();
- window.changeWork=step=>{
+ window.changeWork=(step,automatic=false)=>{
+  outgoing?.remove();
+  // Let the old frame dissolve at its own aspect ratio without stretching the painting.
+  if(automatic&&!reduced.matches&&frame.animate){
+   const previous=outgoing=frame.cloneNode(true);
+   previous.inert=true;
+   previous.setAttribute('aria-hidden','true');
+   Object.assign(previous.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',pointerEvents:'none'});
+   for(const key of ['--w','--height'])previous.style.setProperty(key,mount.style.getPropertyValue(key));
+   mount.append(previous);
+   previous.animate([{opacity:1},{opacity:0}],{duration:540,easing:'ease-in-out'}).onfinish=()=>{
+    previous.remove();
+    if(outgoing===previous)outgoing=null;
+   };
+  }
   current=(current+step+featured.length)%featured.length;
   const work=featured[current];
   rest();sizePainting();
   face.src=work.src;face.alt=work.alt;
   canvas.style.setProperty('--face',`url("${work.src}")`);
   canvas.dataset.view=work.id;
-  canvas.setAttribute('aria-label',work.title+' vergrössern');
-  $('.caption').dataset.view=work.id;
-  $('.caption strong').textContent=work.title;
-  $('.caption span span').textContent=work.size;
-  $('.caption span span').hidden=!work.size;
+  canvas.setAttribute('aria-label',ref(work)+' vergrössern');
+  caption.dataset.view=work.id;
+  caption.querySelector('strong').textContent=ref(work);
+  const size=caption.querySelector('span span');
+  size.textContent=work.size;
+  size.hidden=!work.size;
   $('#num').textContent=pad(current+1);
   $('.track i').style.width=(current+1)/featured.length*100+'%';
-  animate(canvas,[{opacity:.25,transform:`translateX(${Math.sign(step)*35}px) rotateY(${Math.sign(step)*-25}deg)`},{opacity:1,transform:'rotateY(-8deg)'}],480);
-  animate($('.caption'),[{opacity:.1},{opacity:1}]);
+  animate(frame,[{opacity:.1},{opacity:1}],automatic?540:280);
+  animate(caption,[{opacity:.4},{opacity:1}]);
+  schedule();
  };
  $$('[data-slide]').forEach(b=>b.addEventListener('click',()=>window.changeWork(+b.dataset.slide)));
 }
